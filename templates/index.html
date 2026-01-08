@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>AutoVerse Parking System</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Poppins, sans-serif;
+      background: #001f3f;
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .card {
+      width: 320px;
+      padding: 20px;
+      background: rgba(255,255,255,0.12);
+      border-radius: 18px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.4);
+      animation: fadeIn 1.5s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes glow {
+      0% { box-shadow: 0 0 5px white; }
+      50% { box-shadow: 0 0 15px #0074D9; }
+      100% { box-shadow: 0 0 5px white; }
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 15px;
+      border: none;
+      background: #0074D9;
+      color: white;
+      font-size: 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      transform: scale(1.06);
+      animation: glow 1s infinite;
+    }
+
+    input {
+      width: 94%;
+      padding: 10px;
+      border-radius: 8px;
+      border: none;
+      margin-top: 6px;
+      font-size: 15px;
+    }
+
+    #slots {
+      margin-top: 12px;
+      font-size: 14px;
+      background: rgba(255,255,255,0.1);
+      padding: 8px;
+      border-radius: 8px;
+      animation: fadeIn 2s;
+    }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <h2>Book Parking Slot</h2>
+
+  <button onclick="loadSlots()">View Slots</button>
+  <div id="slots"></div>
+
+  <label>Client Name</label>
+  <input type="text" id="client" placeholder="Enter name"/>
+
+  <label>Slot ID</label>
+  <input type="number" id="slot" placeholder="Enter slot number (1-5)"/>
+
+  <button onclick="book()">Generate Ticket</button>
+
+  <p id="res"></p>
+</div>
+
+<script>
+async function loadSlots(){
+  const r = await fetch("/slots");
+  const d = await r.json();
+  document.getElementById("slots").innerHTML =
+      `<div id="slots">${JSON.stringify(d, null, 2)}</div>`;
+}
+
+async function book(){
+  const r = await fetch("/book", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({
+        client_name: client.value,
+        slot_id: slot.value
+    })
+  });
+
+  const d = await r.json();
+  res.innerHTML = r.ok
+      ? `Ticket Generated<br>ID: ${d.ticket_id}<br>Client: ${d.client}<br>Slot: ${d.slot}<br>Time: ${d.entry_time}`
+      : d.message;
+}
+</script>
+
+</body>
+</html>
